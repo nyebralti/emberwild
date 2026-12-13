@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>EMBERWILD v0.1 — Son Çıkış</title>
+<style>
+:root{--glass:rgba(12,22,22,.86);--line:rgba(199,216,201,.25);--cream:#e8dfbf;--green:#b8c99d;--red:#d4775f}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111915;color:#eef0e5;font-family:Arial,Helvetica,sans-serif}canvas#game{display:block;width:100%;height:100%}
+#brand{position:fixed;top:12px;left:18px;z-index:2;pointer-events:none;text-shadow:0 2px 8px #000}#brand small{display:block;font-size:10px;letter-spacing:4px;color:#d2d9cc}#brand strong{display:block;font-size:24px;letter-spacing:5px}#brand span{display:block;font-size:9px;letter-spacing:3px;color:#c0c5b9}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 35px #0004;backdrop-filter:blur(10px)}
+#mission{position:fixed;left:16px;top:88px;width:300px;padding:13px;z-index:2}#mission h3{font-size:12px;letter-spacing:.6px;color:var(--cream);margin:0 0 9px}#mission p{font-size:13px;line-height:1.45;margin:0;color:#e1e6dc}#progress{height:5px;background:#34413b;border-radius:8px;margin-top:12px;overflow:hidden}#progress>div{height:100%;width:0;background:#c6d1a4;transition:width .3s}
+#timer{position:fixed;top:13px;left:50%;transform:translateX(-50%);min-width:150px;text-align:center;padding:9px 18px;z-index:2}#timer small{display:block;font-size:10px;letter-spacing:2px;color:#cbd3c8}#clock{font-size:27px;font-weight:800;letter-spacing:2px}#timer.urgent{border-color:#b95748;animation:pulse .8s infinite alternate}#timer.urgent #clock{color:#ff9c7e}@keyframes pulse{from{box-shadow:0 0 8px #b9574840}to{box-shadow:0 0 24px #d15b4d99}}
+#healthbox{position:fixed;right:16px;top:13px;width:176px;padding:11px;z-index:2}#healthbox label{font-size:10px;letter-spacing:1px;color:#d8dfd3}#healthbar{height:8px;background:#35413b;border-radius:8px;margin-top:7px;overflow:hidden}#healthfill{height:100%;width:100%;background:#adbd8b;transition:width .2s}#healthtext{font-size:11px;margin-top:5px;color:#cbd3c6}
+#weaponbox{position:fixed;right:16px;bottom:66px;width:176px;padding:11px;z-index:3;text-align:center}#weaponbox small{font-size:10px;letter-spacing:1px;color:#cbd3c6}#weaponText{display:block;font-size:12px;margin-top:6px;color:#b4e7e2}#fireBtn{display:none;position:fixed;right:22px;bottom:170px;width:65px;height:54px;z-index:5;border:1px solid #a6e6df;background:#123a3bdc;color:#e9ffff;border-radius:13px;font-weight:bold;touch-action:none}
+#map{position:fixed;right:16px;top:105px;width:156px;height:156px;border-radius:12px;background:#172820;border:1px solid var(--line);z-index:2}#mapbtn{position:fixed;right:16px;top:270px;z-index:2;background:var(--glass);border:1px solid var(--line);border-radius:8px;color:#f1f0e7;padding:9px 13px}#bigmap{display:none;position:fixed;inset:7%;padding:14px;z-index:8;background:#13221fee;border:1px solid #7c9180;border-radius:14px}#bigmap button{float:right;background:#344a3b;color:white;border:0;border-radius:7px;padding:8px 12px}#bigmap canvas{display:block;width:100%;height:calc(100% - 32px)}
+#hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;background:var(--glass);border:1px solid var(--line);padding:10px 15px;border-radius:10px;font-size:11px;white-space:nowrap;color:#e3e6dc}#crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:19px;color:#fff9;pointer-events:none;z-index:1}
+#start,#ending{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#07100fe8,#101a16a8),radial-gradient(ellipse at 70% 40%,#687a63,#101915);padding:20px}#ending{display:none} .dialog{width:min(540px,94vw);padding:25px;background:#101c1bea;border:1px solid #82948666;border-radius:16px;box-shadow:0 25px 90px #0009}.dialog .eyebrow{letter-spacing:3px;color:#bdc9b8;font-size:10px}.dialog h1{font-size:clamp(25px,5vw,43px);letter-spacing:3px;margin:10px 0;color:#eee8d5}.dialog p{font-size:14px;line-height:1.6;color:#d2dbd0}.dialog button{border:0;border-radius:8px;padding:13px 20px;font-weight:bold;background:#c2cda5;color:#152019;cursor:pointer}.dialog .note{font-size:11px;color:#aeb9ae;margin-top:14px}
+#mobile{display:none;position:fixed;left:15px;bottom:66px;z-index:4;width:150px;height:150px}#mobile button,#jump{border:1px solid #9cad9b66;background:#14241edb;color:#fff;border-radius:13px;font-size:20px;touch-action:none}#mobile button{position:absolute;width:47px;height:47px}#mobile [data-k="w"]{left:51px;top:0}#mobile [data-k="a"]{left:0;top:51px}#mobile [data-k="s"]{left:51px;top:102px}#mobile [data-k="d"]{left:102px;top:51px}#jump{display:none;position:fixed;right:23px;bottom:91px;width:68px;height:68px;border-radius:50%;z-index:4;font-size:13px;font-weight:bold;background:#c2cda5;color:#152019}
+#notice{display:none;margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:10px;line-height:1.4;color:#d4ddcf;overflow-wrap:anywhere;pointer-events:none}
+@media(max-width:700px){#mission{top:78px;width:220px;padding:10px}#mission p{font-size:11px}#timer{top:10px;min-width:112px;padding:7px 10px}#clock{font-size:21px}#healthbox{top:60px;width:130px;padding:8px}#weaponbox{top:300px;bottom:auto;right:10px;width:112px;padding:7px}#weaponText{font-size:10px}#map{top:150px;width:112px;height:112px}#mapbtn{top:270px}#hint{bottom:8px;font-size:9px;max-width:94vw;overflow:hidden}#mobile{display:block}#jump{display:block}#fireBtn{display:none}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="brand"><small>NORTHERN VALLEY</small><strong>EMBERWILD</strong><span>EARLY ACCESS DEVELOPMENT · v0.1</span></div>
+<div id="mission" class="panel"><h3 id="missionTitle">ANA GÖREV · SON ÇIKIŞ</h3><p id="missionText">Santralde patlama yaşandı. Acil çıkışa ulaşmak için tesisten kaç.</p><div id="progress"><div id="progressFill"></div></div></div>
+<div id="timer" class="panel"><small>SANTRALDEN ÇIKIŞ SÜRESİ</small><div id="clock">10:00</div></div>
+<div id="healthbox" class="panel"><label>SAĞLIK / MARUZİYET</label><div id="healthbar"><div id="healthfill"></div></div><div id="healthtext">Durum: stabil</div></div>
+<div id="weaponbox" class="panel"><small>EKİPMAN</small><strong id="weaponText">YOK · SANTRALDE BUL</strong><div id="notice" aria-live="polite"></div></div>
+<canvas id="map" width="312" height="312"></canvas><button id="mapbtn">HARİTA [M]</button>
+<div id="bigmap"><button id="closeMap">KAPAT</button><div style="padding:5px 0 10px;font-size:12px;letter-spacing:2px">NORTHERN VALLEY · SABİT HARİTA</div><canvas id="bigCanvas" width="700" height="700"></canvas></div>
+<div id="crosshair">+</div><div id="hint">WASD HAREKET · FARE BAKIŞ · SPACE ZIPLA · SHIFT KOŞ · E AL · F / SOL TIK ATEŞ · M HARİTA</div>
+<div id="mobile"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div><button id="jump">ZIPLA</button><button id="fireBtn">ATEŞ</button>
+<div id="start"><div class="dialog"><div class="eyebrow">NORTHERN VALLEY · EMBERWILD v0.1</div><h1>SON ÇIKIŞ</h1><p>Santralde büyük bir patlama yaşandı. Acil durum sistemleri devreye girdi. Tesisten çıkmak için <b>10 dakikan</b> var. Engelleri aş, labirent koridorlarından geç ve dışarı çıktıktan sonra en yakın hastaneye ulaş.</p><p>Bu oyun kurgusal bir hayatta kalma senaryosudur. Çevresel tehlikeler oyun mekaniği olarak tasarlanmıştır.</p><button id="startBtn">OYUNA BAŞLA</button><div class="note">Bilgisayar: WASD, fare, Space, Shift, E, F / sol tık · Mobil: yön tuşları, bakış, ZIPLA ve ATEŞ</div></div></div>
+<div id="ending"><div class="dialog"><div class="eyebrow">EMBERWILD v0.1 · BÖLÜM SONU</div><h1 id="endTitle">GÖREV TAMAMLANDI</h1><p id="endText"></p><button onclick="location.reload()">YENİDEN OYNA</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------- SAHNE VE GÖRÜNTÜ ----------
+const canvas=document.querySelector('#game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x7c8984);
+scene.fog=new THREE.FogExp2(0x7c8984,.0019);
+const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,900);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+scene.add(new THREE.HemisphereLight(0xcbd9dd,0x3d463e,1.7));
+const sun=new THREE.DirectionalLight(0xffdfb1,2.0);sun.position.set(-100,160,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-500;scene.add(sun);
+const fill=new THREE.PointLight(0xff6e42,2.0,42);fill.position.set(0,5,-42);scene.add(fill);
+const mat=(c,r=1,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const concrete=mat(0x626963),floorMat=mat(0x545c57),darkConcrete=mat(0x343d39),yellow=mat(0xbda45e),metal=mat(0x505e5c,.65,.55),rust=mat(0x765442),roadMat=mat(0x635d4e),grassMat=mat(0x57674f),pineMat=mat(0x263c32),pineLight=mat(0x3a5140),trunkMat=mat(0x4d4033),hospitalMat=mat(0xb6b9ad),glass=mat(0x263d43,.2,.25),redGlow=new THREE.MeshBasicMaterial({color:0xff482d}),greenGlow=new THREE.MeshBasicMaterial({color:0x9dd28b});
+const solids=[];const hazards=[];const vents=[];const smoke=[];const zombies=[];const pulses=[];let started=false,finished=false,escaped=false;let weaponPicked=false,lastFire=0;
+function box(x,y,z,w,h,d,material,rot=0,collide=true){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.rotation.y=rot;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);if(collide)solids.push({x,z,hx:w/2,hz:d/2,top:y+h/2,base:y-h/2,mesh});return mesh;}
+function addWall(x,z,w,d,h=7,material=concrete){return box(x,h/2,z,w,h,d,material,0,true);}
+function cylinder(x,y,z,r1,r2,h,material,segments=10){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function floorRect(x,z,w,d,material=floorMat,y=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,.35,d),material);o.position.set(x,y-.18,z);o.receiveShadow=true;scene.add(o);return o;}
+
+// Zemin: santral içi ve açık alan tek, sabit dünya üzerinde.
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,1900),grassMat);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.42,-520);ground.receiveShadow=true;scene.add(ground);
+floorRect(0, -15,110,190,floorMat,0);
+
+// Santral dış duvarları; güney duvarında acil çıkış açıklığı bulunur.
+addWall(-55,-15,2,190,9);addWall(55,-15,2,190,9);addWall(0,80,112,2,9);
+addWall(-32,-110,48,2,9);addWall(32,-110,48,2,9);
+// Koridor labirenti: açıklıklar dönüşümlü yerleştirildi.
+addWall(-20,30,64,1.5,6);addWall(41,30,22,1.5,6);
+addWall(-41,-6,22,1.5,6);addWall(21,-6,62,1.5,6);
+addWall(-19.5,-42,65,1.5,6);addWall(42,-42,20,1.5,6);
+addWall(-32.5,-76,45,1.5,6);addWall(32.5,-76,45,1.5,6);
+// İç mekân kolonları ve kablo kanalları.
+for(const [x,z] of [[-44,55],[44,55],[-44,-90],[44,-90],[-44,-20],[44,-20]]){box(x,4,z,2,8,2,metal);}
+for(let i=0;i<8;i++){box(-47+i*13,7,-12,1,1,12,darkConcrete);}
+// Acil çıkış tabelaları.
+box(0,5,-106,7,1,.25,greenGlow,0,false); // üstteki ışıklı çıkış paneli
+box(0,2.8,-108,5,.2,.2,yellow,0,false);
+
+// Yere yakın, dikdörtgen ve sabit engeller.
+function jumpBlock(x,z,w,h,d,material=rust){box(x,h/2,z,w,h,d,material);}
+jumpBlock(22,12,5,1.05,2);jumpBlock(-20,-23,4,1.0,2);jumpBlock(23,-57,5,1.15,2);jumpBlock(0,-91,5,1.0,2);
+// Döküntüler ve çökmüş tavan parçaları.
+box(-36,1.1,50,8,2.2,4,rust,.25);box(38,1.2,-18,7,2.4,3,concrete,-.2);box(-31,1,-62,6,2,3,rust,.3);
+
+// Kırmızı uyarı ışıkları ve periyodik buhar/elektrik alanları (kurgu oyun tehlikesi).
+function hazard(x,z,w,d,period=4,phase=0){const pad=new THREE.Mesh(new THREE.BoxGeometry(w,.08,d),new THREE.MeshBasicMaterial({color:0x9d3529,transparent:true,opacity:.45}));pad.position.set(x,.04,z);scene.add(pad);const lamp=new THREE.PointLight(0xff3d20,0,12);lamp.position.set(x,2,z);scene.add(lamp);hazards.push({x,z,r:Math.max(w,d)*.7,period,phase,pad,lamp});}
+hazard(22,-18,5,5,4,0);hazard(-20,-53,5,5,4,1.5);hazard(0,-88,6,4,3.5,2);
+for(const [x,z] of [[22,-18],[-20,-53],[0,-88]]){const vent=cylinder(x,.35,z,1.1,1.1,.7,metal);vents.push({mesh:vent,x,z});}
+
+// Grafik olmayan, yerde hareketsiz yatan NPC siluetleri.
+function fallenNPC(x,z,rotation=0,shirt=0x536b73){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.95,3,7),mat(shirt));torso.rotation.z=Math.PI/2;torso.position.set(0,.43,0);g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),mat(0xa58a72));head.position.set(.75,.43,0);g.add(head);const leg1=box(0,.18,-.28,.9,.22,.2,mat(0x303b39),0,false);leg1.position.set(-.7,.18,-.22);g.add(leg1);const leg2=box(0,.18,.25,.9,.22,.2,mat(0x303b39),0,false);leg2.position.set(-.7,.18,.22);g.add(leg2);g.position.set(x,0,z);g.rotation.y=rotation;scene.add(g);}
+fallenNPC(-12,43,.3);fallenNPC(32,-19,1.1,0x665a52);fallenNPC(-29,-58,-.8,0x526b58);fallenNPC(9,-91,.4,0x5e5d70);fallenNPC(16,-134,.5,0x526b58);fallenNPC(-12,-228,-.4,0x6a6256);
+
+// Radyasyondan etkilenmiş, grafik olmayan düşman NPC'ler. Kurgusal oyun karakterleridir.
+const infectedBody=mat(0x667d69),infectedCloth=mat(0x394c49),infectedEye=new THREE.MeshBasicMaterial({color:0x86f0d2});
+function createInfected(x,z){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,4,7),infectedBody);torso.position.y=1.25;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,10,9),infectedBody);head.position.y=2.12;g.add(head);for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.72,3,6),infectedCloth);arm.position.set(side*.53,1.35,.08);arm.rotation.z=side*.35;g.add(arm);const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,6,5),infectedEye);eye.position.set(side*.13,2.16,-.29);g.add(eye);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.72,3,6),infectedCloth);leg.position.set(side*.19,.48,0);g.add(leg);}g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(g);zombies.push({group:g,x,z,active:true,attackWait:0,phase:Math.random()*6,speed:1.35+Math.random()*.45});}
+for(const [x,z] of [[8,-28],[-28,-62],[19,-142],[-17,-218],[16,-294],[-23,-377],[20,-452],[-15,-525],[18,-594],[-20,-670],[8,-735],[20,-815],[-18,-890],[12,-960],[-12,-1030],[5,-1080]])createInfected(x,z);
+
+// Dış dünya: orman, dağ silueti ve hastaneye giden sabit yol.
+const roadY=.02;
+function roadSegment(x1,z1,x2,z2,width=8){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz);const o=new THREE.Mesh(new THREE.BoxGeometry(width,.1,len),roadMat);o.position.set((x1+x2)/2,roadY,(z1+z2)/2);o.rotation.y=angle;o.receiveShadow=true;scene.add(o);}
+roadSegment(0,-112,24,-154,9);roadSegment(24,-154,-22,-205,9);roadSegment(-22,-205,4,-260,9);roadSegment(4,-260,28,-318,9);roadSegment(28,-318,0,-390,9);roadSegment(0,-390,-30,-450,9);roadSegment(-30,-450,24,-510,9);roadSegment(24,-510,-24,-570,9);roadSegment(-24,-570,22,-630,9);roadSegment(22,-630,-15,-690,9);roadSegment(-15,-690,0,-755,9);roadSegment(0,-755,28,-820,9);roadSegment(28,-820,-28,-885,9);roadSegment(-28,-885,20,-950,9);roadSegment(20,-950,-18,-1015,9);roadSegment(-18,-1015,0,-1090,9);
+// Dış alandaki labirent duvarları ve bariyerler.
+addWall(-33,-150,2,42,3,metal);addWall(39,-150,2,42,3,metal);
+addWall(-35,-188,36,1.4,3,metal);addWall(23,-188,32,1.4,3,metal);
+addWall(-40,-235,2,45,3,metal);addWall(40,-235,2,45,3,metal);
+addWall(-32,-282,40,1.4,3,metal);addWall(27,-282,26,1.4,3,metal);
+// Hastane yolunun devamında tekrarlanan dar geçitler ve yön değiştiren bariyerler.
+function mazeGate(z,gapX){const leftEnd=gapX-9,rightStart=gapX+9;const leftWidth=leftEnd+43,rightWidth=43-rightStart;if(leftWidth>2)addWall((-43+leftEnd)/2,z,leftWidth,1.5,3.2,metal);if(rightWidth>2)addWall((rightStart+43)/2,z,rightWidth,1.5,3.2,metal);}
+for(const [z,gap] of [[-355,10],[-420,-20],[-485,12],[-550,-10],[-615,12],[-675,-15],[-735,0],[-800,18],[-865,-18],[-930,12],[-995,-12],[-1060,0]])mazeGate(z,gap);
+for(const z of [-340,-405,-470,-535,-600,-665,-730,-795,-860,-925,-990,-1055]){addWall(-49,z,1.5,54,2.8,metal);addWall(49,z,1.5,54,2.8,metal);}
+// Yola yerleştirilmiş alçak atlama engelleri.
+jumpBlock(12,-172,7,.95,1.7,concrete);jumpBlock(-10,-246,7,1.05,1.8,rust);jumpBlock(23,-305,8,.9,1.8,concrete);jumpBlock(-20,-395,7,1.05,1.8,rust);jumpBlock(8,-465,7,1.0,1.8,concrete);jumpBlock(-4,-585,7,1.15,1.8,rust);jumpBlock(5,-705,8,.95,1.8,concrete);jumpBlock(12,-835,8,1.05,1.8,rust);jumpBlock(-8,-905,7,1.0,1.8,concrete);jumpBlock(4,-975,8,1.1,1.8,rust);jumpBlock(-5,-1040,7,.95,1.8,concrete);
+// Dış çevresel tehlike bölgeleri.
+hazard(1,-220,8,7,4.5,.8);hazard(28,-337,7,7,4.2,2.1);hazard(-22,-485,8,7,4.3,.5);hazard(14,-625,8,7,4.0,2.0);hazard(-2,-740,7,7,4.4,1.4);hazard(10,-850,8,7,4.0,.6);hazard(0,-990,8,7,4.2,1.8);hazard(-4,-1070,7,7,4.4,2.2);
+
+// Yol kenarı ağaçları ve kayalık dağlar. Sabit koordinatlar kullanılır.
+let seed=20261213;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+function tree(x,z,s){cylinder(x,1.5*s,z,.32*s,.48*s,3*s,trunkMat,7);const a=new THREE.Mesh(new THREE.ConeGeometry(2.1*s,5*s,7),pineMat);a.position.set(x,5*s,z);a.castShadow=true;scene.add(a);const b=new THREE.Mesh(new THREE.ConeGeometry(1.55*s,4*s,7),pineLight);b.position.set(x,7*s,z);b.castShadow=true;scene.add(b);}
+for(let i=0;i<540;i++){let x=(rnd()-.5)*270,z=-115-rnd()*930;if(Math.abs(x)<52&&z<-120&&z>-1110)continue;if(z<-1110)continue;tree(x,z,.65+rnd()*.8);}
+const mountainMat=mat(0x59675f),snowMat=mat(0x9aa49a);
+for(let i=0;i<17;i++){const x=-260+i*32;if(Math.abs(x)<65)continue;const z=-250-(i%3)*32,h=75+(i%4)*20,r=30+(i%3)*8;const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),mountainMat);m.position.set(x,h/2-1,z);m.castShadow=true;scene.add(m);const cap=new THREE.Mesh(new THREE.ConeGeometry(r*.38,h*.24,7),snowMat);cap.position.set(x,h*.88,z);scene.add(cap);}
+for(let i=0;i<13;i++){const x=-230+i*38;if(Math.abs(x)<58)continue;const z=-560-(i%3)*34,h=90+(i%4)*22,r=34+(i%3)*9;const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),mountainMat);m.position.set(x,h/2-1,z);m.castShadow=true;scene.add(m);}
+for(let i=0;i<14;i++){const x=-250+i*39;if(Math.abs(x)<65)continue;const z=-900-(i%3)*35,h=95+(i%4)*24,r=36+(i%3)*10;const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),mountainMat);m.position.set(x,h/2-1,z);m.castShadow=true;scene.add(m);}
+
+// Hastane: dışarı çıktıktan sonra gidilecek uzak hedef.
+const hospitalZ=-1120;
+box(0,6,hospitalZ,34,12,25,hospitalMat);box(0,13,hospitalZ,36,1,27,mat(0x555d59));
+box(0,4.5,hospitalZ-12.7,7,7,.3,glass);box(-10,5,hospitalZ-12.8,6,5,.3,glass);box(10,5,hospitalZ-12.8,6,5,.3,glass);
+box(0,8,hospitalZ-13,3,2,.3,mat(0xd9e0d3));box(0,8.2,hospitalZ-13.2,1.4,.35,.15,redGlow);
+const crossV=box(0,15,hospitalZ-13.2,2,7,.4,greenGlow,false);const crossH=box(0,15,hospitalZ-13.2,7,2,.4,greenGlow,false);
+
+// Sis parçacıkları: görsel atmosfer için.
+const smokeMat=new THREE.MeshBasicMaterial({color:0x777d79,transparent:true,opacity:.2,depthWrite:false});
+for(let i=0;i<22;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(1.2+rnd()*2.4,8,7),smokeMat);s.position.set(-8+rnd()*18,5+rnd()*18,-25-rnd()*80);scene.add(s);smoke.push(s);}
+
+// ---------- OYUNCU VE KONTROLLER ----------
+const player={x:0,z:57,foot:0,vy:0,yaw:0,pitch:0,grounded:true,health:100,damageCooldown:0};
+// Enerji savunma cihazı: gerçek bir silah değil, kurgusal ve zararsız görsel efektli oyun ekipmanı.
+const pickup=new THREE.Group();const pickupBody=new THREE.Mesh(new THREE.BoxGeometry(.55,.28,1.15),mat(0x344c50,.45,.6));pickup.add(pickupBody);const pickupOrb=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshBasicMaterial({color:0x62e7ed}));pickupOrb.position.z=-.55;pickup.add(pickupOrb);pickup.position.set(18,1.05,14);scene.add(pickup);
+const deviceRig=new THREE.Group();const deviceBase=new THREE.Mesh(new THREE.BoxGeometry(.22,.18,.62),mat(0x293b40,.35,.7));deviceRig.add(deviceBase);const deviceRing=new THREE.Mesh(new THREE.TorusGeometry(.17,.045,8,16),new THREE.MeshBasicMaterial({color:0x69e9f3}));deviceRing.position.z=-.3;deviceRig.add(deviceRing);const deviceCore=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),new THREE.MeshBasicMaterial({color:0xaaffff}));deviceCore.position.z=-.3;deviceRig.add(deviceCore);deviceRig.position.set(.38,-.34,-.72);deviceRig.rotation.x=-.08;deviceRig.visible=false;camera.add(deviceRig);
+const keys={};let elapsed=0,last=performance.now();let remaining=600;let active=true;
+const radius=.48,eye=1.68;
+function updateCamera(){camera.position.set(player.x,player.foot+eye,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;}
+updateCamera();
+function jump(){if(started&&!finished&&player.grounded){player.vy=8.8;player.grounded=false;}}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k===' '){e.preventDefault();jump();}if(k==='m')toggleMap();if(k==='e')interact();if(k==='f')firePulse();});
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let lastX=0,lastY=0,touchLook=false;
+canvas.addEventListener('click',()=>{if(started&&innerWidth>700&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();});
+canvas.addEventListener('mousedown',e=>{if(e.button===0)firePulse();});
+document.querySelector('#fireBtn').addEventListener('pointerdown',e=>{e.preventDefault();firePulse();});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0018;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.15,1.15);}});
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touchLook=true;lastX=e.clientX;lastY=e.clientY;}});
+canvas.addEventListener('pointermove',e=>{if(touchLook&&e.pointerType==='touch'){player.yaw-=(e.clientX-lastX)*.005;player.pitch-=(e.clientY-lastY)*.004;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.15,1.15);lastX=e.clientX;lastY=e.clientY;}});
+canvas.addEventListener('pointerup',()=>touchLook=false);canvas.addEventListener('pointercancel',()=>touchLook=false);
+document.querySelectorAll('#mobile button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;});for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>keys[k]=false);});
+document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
+
+function firePulse(){if(!started||finished||!weaponPicked||pickup.visible||!deviceRig.visible)return;const now=performance.now();if(now-lastFire<360)return;lastFire=now;const dir=new THREE.Vector3();camera.getWorldDirection(dir);const orb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0x78f4ff}));orb.position.copy(camera.position).addScaledVector(dir,1.15);scene.add(orb);pulses.push({mesh:orb,dir,life:1.05});}
+function updatePulses(dt){for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.mesh.position.addScaledVector(p.dir,48*dt);p.life-=dt;let hit=false;for(const z of zombies){if(z.active&&p.mesh.position.distanceTo(z.group.position.clone().add(new THREE.Vector3(0,1.2,0)))<1.15){z.active=false;z.group.visible=false;hit=true;showToast('ENERJİ DARBESİ','Enfekte NPC etkisiz hâle getirildi.',950);break;}}if(hit||p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();pulses.splice(i,1);}}}
+function updateZombies(dt){for(const z of zombies){if(!z.active)continue;const dx=player.x-z.x,dz=player.z-z.z,d=Math.hypot(dx,dz);if(d<48&&d>1.25){const step=z.speed*dt,ux=dx/d,uz=dz/d;const nx=z.x+ux*step,nz=z.z+uz*step;if(!blocked(nx,z.z))z.x=nx;else if(!blocked(z.x,nz))z.z=nz;z.group.position.set(z.x,0,z.z);z.group.rotation.y=Math.atan2(ux,uz);z.phase+=dt*5;z.group.position.y=Math.sin(z.phase)*.035;}if(d<1.6){z.attackWait-=dt;if(z.attackWait<=0){takeDamage(9);z.attackWait=1.1;}}}}
+
+// Basit kutu çarpışması. Alçak engellerin üzerinden zıplanabilir.
+function overlaps(nx,nz,s){return Math.abs(nx-s.x)<s.hx+radius&&Math.abs(nz-s.z)<s.hz+radius;}
+function blocked(nx,nz){if(nx<-53||nx>53)return true;if(!escaped&&nz>79)return true;for(const s of solids){if(overlaps(nx,nz,s)&&player.foot<s.top-.08)return true;}return false;}
+function move(dt){let f=0,s=0;if(keys.w||keys.arrowup)f++;if(keys.s||keys.arrowdown)f--;if(keys.a||keys.arrowleft)s--;if(keys.d||keys.arrowright)s++;const l=Math.hypot(f,s);if(l){f/=l;s/=l;}const speed=keys.shift?8.5:5.4;const dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*speed*dt;const dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*speed*dt;
+ const nx=player.x+dx;if(!blocked(nx,player.z))player.x=nx;const nz=player.z+dz;if(!blocked(player.x,nz))player.z=nz;
+ const old=player.foot;player.vy-=22*dt;player.foot+=player.vy*dt;let landed=false;
+ if(player.foot<=0){player.foot=0;player.vy=0;landed=true;}
+ for(const c of solids){if(overlaps(player.x,player.z,c)&&player.vy<=0&&old>=c.top-.05&&player.foot<=c.top){player.foot=c.top;player.vy=0;landed=true;}}
+ player.grounded=landed;
+}
+
+// ---------- GÖREV, SAYAC VE HASAR ----------
+const missionTitle=document.querySelector('#missionTitle'),missionText=document.querySelector('#missionText'),progressFill=document.querySelector('#progressFill');
+function updateMission(){if(!escaped&&player.z<-111&&Math.abs(player.x)<14){escaped=true;remaining=remaining;document.querySelector('#timer small').textContent='SANTRALDEN ÇIKTIN';document.querySelector('#timer').classList.remove('urgent');missionTitle.textContent='2 · HASTANEYİ BUL';missionText.textContent='Santralden çıktın. En yakın hastane çok uzakta. Haritadaki işareti takip et, engelleri aş ve hastaneye ulaş.';progressFill.style.width='50%';showToast('SANTRALDEN ÇIKTIN','Hastane çok uzakta. Yol boyunca labirentler, tuzaklar ve enfekte NPC’ler var.',2600);}
+ if(escaped&&!finished&&Math.hypot(player.x,player.z-hospitalZ)<16){finished=true;endGame(true,'Santralden çıkmayı başardın ve hastaneye ulaştın. Tedavi için sağlık ekibine teslim edildin. EMBERWILD v0.1 bölümünü tamamladın.');}}
+function takeDamage(amount){if(player.damageCooldown>0||finished)return;player.health=Math.max(0,player.health-amount);player.damageCooldown=1.0;document.querySelector('#healthfill').style.width=player.health+'%';document.querySelector('#healthtext').textContent=player.health>60?'Durum: stabil':player.health>30?'Durum: kötüleşiyor':'Durum: kritik';if(player.health<=0)endGame(false,'Çevresel tehlikeler nedeniyle dayanıklılığın tükendi. Bir sonraki denemede engellerin zamanlamasına dikkat et.');}
+function updateHazards(now,dt){for(const h of hazards){const activeHazard=((now/1000+h.phase)%h.period)<h.period*.52;h.pad.material.opacity=activeHazard?.62:.13;h.lamp.intensity=activeHazard?2.6:0;if(activeHazard&&Math.hypot(player.x-h.x,player.z-h.z)<h.r)takeDamage(10);}}
+function updateTimer(dt){if(!escaped&&!finished){remaining=Math.max(0,remaining-dt);const mins=Math.floor(remaining/60),secs=Math.floor(remaining%60);document.querySelector('#clock').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');if(remaining<90)document.querySelector('#timer').classList.add('urgent');if(remaining<=0)endGame(false,'10 dakika doldu. Santralden çıkışa ulaşamadın.');}else if(escaped){document.querySelector('#clock').textContent='ÇIKIŞ TAMAM';}}
+function interact(){if(!started||finished)return;if(!weaponPicked&&Math.hypot(player.x-pickup.position.x,player.z-pickup.position.z)<4.5){weaponPicked=true;pickup.visible=false;deviceRig.visible=true;document.querySelector('#weaponText').textContent='ENERJİ CİHAZI HAZIR';document.querySelector('#fireBtn').style.display=innerWidth<=700?'block':'none';showToast('EKİPMAN ALINDI','F veya sol tık: enerji darbesi.');return;}if(!escaped&&player.z<-101&&Math.abs(player.x)<15)updateMission();}
+function endGame(success,text){finished=true;document.querySelector('#endTitle').textContent=success?'HASTANEYE ULAŞTIN':'GÖREV BAŞARISIZ';document.querySelector('#endText').textContent=text;document.querySelector('#ending').style.display='flex';if(document.pointerLockElement)document.exitPointerLock?.();}
+let noticeTimeout;function showToast(title,text,duration=2200){const n=document.querySelector('#notice');n.textContent=title+' — '+text;n.style.display='block';clearTimeout(noticeTimeout);noticeTimeout=setTimeout(()=>{n.style.display='none';},duration);}
+
+// ---------- HARİTA ----------
+const map=document.querySelector('#map'),mapctx=map.getContext('2d'),bigCanvas=document.querySelector('#bigCanvas'),bigctx=bigCanvas.getContext('2d');
+function drawMap(ctx,size){ctx.clearRect(0,0,size,size);ctx.fillStyle='#20362b';ctx.fillRect(0,0,size,size);const sx=size/112,sz=size/1200;const px=x=>size/2+x*sx;const pz=z=>(z+1130)*sz;
+ ctx.fillStyle='#56665b';ctx.fillRect(px(-58),pz(-110),116*sx,190*sz);ctx.fillStyle='#7c8177';ctx.fillRect(px(-52),pz(-104),104*sx,178*sz);
+ ctx.strokeStyle='#b09a70';ctx.lineWidth=Math.max(3,size/85);ctx.beginPath();ctx.moveTo(px(0),pz(57));ctx.lineTo(px(22),pz(12));ctx.lineTo(px(22),pz(-18));ctx.lineTo(px(-20),pz(-53));ctx.lineTo(px(23),pz(-90));ctx.lineTo(px(0),pz(-112));ctx.lineTo(px(24),pz(-154));ctx.lineTo(px(-22),pz(-205));ctx.lineTo(px(4),pz(-260));ctx.lineTo(px(28),pz(-318));ctx.lineTo(px(0),pz(-390));ctx.lineTo(px(-30),pz(-450));ctx.lineTo(px(24),pz(-510));ctx.lineTo(px(-24),pz(-570));ctx.lineTo(px(22),pz(-630));ctx.lineTo(px(-15),pz(-690));ctx.lineTo(px(0),pz(-755));ctx.lineTo(px(28),pz(-820));ctx.lineTo(px(-28),pz(-885));ctx.lineTo(px(20),pz(-950));ctx.lineTo(px(-18),pz(-1015));ctx.lineTo(px(0),pz(-1090));ctx.stroke();
+ ctx.fillStyle='#e5c36d';ctx.beginPath();ctx.arc(px(0),pz(57),5*size/312,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c95e4a';ctx.beginPath();ctx.arc(px(0),pz(-80),6*size/312,0,Math.PI*2);ctx.fill();ctx.fillStyle='#a6d7a1';ctx.fillRect(px(-5),pz(-1120),10*sx,10*sz);ctx.fillStyle='#6ed4e8';ctx.beginPath();ctx.arc(px(player.x),pz(player.z),5*size/312,0,Math.PI*2);ctx.fill();for(const z of zombies){if(z.active){ctx.fillStyle='#d17e62';ctx.beginPath();ctx.arc(px(z.x),pz(z.z),3.5*size/312,0,Math.PI*2);ctx.fill();}}}
+function toggleMap(){const el=document.querySelector('#bigmap');el.style.display=el.style.display==='block'?'none':'block';if(el.style.display==='block')drawMap(bigctx,700);}
+document.querySelector('#mapbtn').onclick=toggleMap;document.querySelector('#closeMap').onclick=toggleMap;
+
+// ---------- BAŞLAT VE ANA DÖNGÜ ----------
+document.querySelector('#startBtn').onclick=()=>{started=true;document.querySelector('#start').style.display='none';last=performance.now();showToast('SON ÇIKIŞ','Enerji savunucusunu al: E. Enfekte NPC’lere F veya sol tıkla enerji darbesi gönder.',3000);};
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.04);last=now;if(started&&!finished){move(dt);updateMission();updateTimer(dt);updateHazards(now,dt);updateZombies(dt);updatePulses(dt);player.damageCooldown=Math.max(0,player.damageCooldown-dt);updateCamera();}else{updateCamera();}
+ for(let i=0;i<smoke.length;i++){const s=smoke[i];s.position.y=5+((now*.001+i*3)%18);s.position.x=-8+Math.sin(now*.0004+i)*5;}
+ drawMap(mapctx,312);if(document.querySelector('#bigmap').style.display==='block')drawMap(bigctx,700);renderer.render(scene,camera);}
+requestAnimationFrame(loop);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));document.querySelector('#fireBtn').style.display=(weaponPicked&&innerWidth<=700)?'block':'none';});
+</script>
+</body>
+</html>
